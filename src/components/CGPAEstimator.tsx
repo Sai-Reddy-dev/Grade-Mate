@@ -25,21 +25,23 @@ const CGPAEstimator: React.FC = () => {
 
     setLoading(true);
 
-    // Calculate required SGPA
-    const requiredSGPA = ((target * (remaining + 1)) - current) / remaining;
+    // Calculate completed semesters (assuming 8 semester program)
+    const completedSemesters = 8 - remaining;
+    
+    // CORRECTED FORMULA: (target * total semesters - current * completed semesters) / remaining semesters
+    const requiredSGPA = (target * 8 - current * completedSemesters) / remaining;
 
     let calculationResult = '';
     let breakdown: string[] = [];
 
     if (requiredSGPA > 10) {
-      calculationResult = 'Target CGPA is not achievable with the given parameters.';
-    } else if (requiredSGPA > 9.5) {
-      // Provide semester-wise breakdown
-      calculationResult = `You need an average SGPA of ${requiredSGPA.toFixed(2)} in remaining semesters.`;
+      calculationResult = `Target CGPA is not achievable (requires ${requiredSGPA.toFixed(2)} SGPA which exceeds maximum 10.0)`;
+    } else if (requiredSGPA > 9.0) {
+      calculationResult = `You need an average SGPA of ${requiredSGPA.toFixed(2)} in remaining semesters. This will be challenging!`;
       
-      // Create a realistic breakdown
+      // Create semester-wise breakdown
       for (let i = 1; i <= remaining; i++) {
-        const suggestedSGPA = Math.min(10, requiredSGPA + (Math.random() * 0.5 - 0.25));
+        const suggestedSGPA = Math.min(10, requiredSGPA + (Math.random() * 0.3 - 0.15));
         breakdown.push(`Semester ${i}: Aim for ${suggestedSGPA.toFixed(1)} SGPA`);
       }
     } else {
@@ -57,7 +59,6 @@ const CGPAEstimator: React.FC = () => {
     };
 
     setResult(resultData);
-
     setLoading(false);
   };
 
@@ -147,12 +148,16 @@ const CGPAEstimator: React.FC = () => {
           
           <div className={`p-4 rounded-lg mb-4 ${
             result.achievable 
-              ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' 
+              ? result.requiredSGPA > 9.0
+                ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800'
+                : 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
               : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
           }`}>
             <p className={`font-medium ${
               result.achievable 
-                ? 'text-green-800 dark:text-green-400' 
+                ? result.requiredSGPA > 9.0
+                  ? 'text-yellow-800 dark:text-yellow-400'
+                  : 'text-green-800 dark:text-green-400'
                 : 'text-red-800 dark:text-red-400'
             }`}>
               {result.calculationResult}
